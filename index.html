@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Bilgi Formu</title>
+  <title> Form</title>
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -30,20 +30,21 @@
 </head>
 <body>
   <div class="box">
-    <h2>Başvuru Formu</h2>
+    <h2> Form</h2>
 
     <form id="infoForm">
-      <label>Ad Soyad</label>
+      <label>komite 1</label>
+      <input type="text" id="name" required />
+  <label>komite 2</label>
+      <input type="text" id="name" required />  <label>komite 3</label>
+      <input type="text" id="name" required />  <label>komite 4</label>
+      <input type="text" id="name" required />  <label>komite 5</label>
+      <input type="text" id="name" required />  <label>komite 6</label>
       <input type="text" id="name" required />
 
-      <label>Telefon</label>
-      <input type="text" id="phone" required />
-
-      <label>Not</label>
-      <textarea id="note" rows="4"></textarea>
 
       <small>
-        Bu form gönderildiğinde IP, tarayıcı ve temel cihaz bilgileri kaydedilir.
+       
       </small>
 
       <button type="submit">Gönder</button>
@@ -122,7 +123,7 @@
       });
       */
 
-      status.innerText = "Kaydedildi.";
+      status.innerText = "hata";
       this.reset();
     });
   </script>
