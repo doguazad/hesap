@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bilgi Formu</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+    input, button, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      margin-bottom: 16px;
+      box-sizing: border-box;
+    }
+    .box {
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 20px;
+    }
+    small {
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Başvuru Formu</h2>
+
+    <form id="infoForm">
+      <label>Ad Soyad</label>
+      <input type="text" id="name" required />
+
+      <label>Telefon</label>
+      <input type="text" id="phone" required />
+
+      <label>Not</label>
+      <textarea id="note" rows="4"></textarea>
+
+      <small>
+        Bu form gönderildiğinde IP, tarayıcı ve temel cihaz bilgileri kaydedilir.
+      </small>
+
+      <button type="submit">Gönder</button>
+    </form>
+
+    <div id="status"></div>
+  </div>
+
+  <script>
+    async function getClientInfo() {
+      let ip = "alınamadı";
+
+      try {
+        const ipRes = await fetch("https://api.ipify.org?format=json");
+        const ipData = await ipRes.json();
+        ip = ipData.ip || "alınamadı";
+      } catch (e) {
+        console.error("IP alınamadı:", e);
+      }
+
+      const uaData = navigator.userAgentData
+        ? {
+            brands: navigator.userAgentData.brands || [],
+            mobile: navigator.userAgentData.mobile || false,
+            platform: navigator.userAgentData.platform || "bilinmiyor"
+          }
+        : null;
+
+      return {
+        ip,
+        userAgent: navigator.userAgent || "bilinmiyor",
+        uaData,
+        language: navigator.language || "bilinmiyor",
+        platform: navigator.platform || "bilinmiyor",
+        cookieEnabled: navigator.cookieEnabled,
+        screenWidth: window.screen.width,
+        screenHeight: window.screen.height,
+        colorDepth: window.screen.colorDepth,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        pageUrl: location.href,
+        referrer: document.referrer || "yok",
+        timestamp: new Date().toISOString()
+      };
+    }
+
+    document.getElementById("infoForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      const status = document.getElementById("status");
+      status.innerText = "Gönderiliyor...";
+
+      const formData = {
+        name: document.getElementById("name").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        note: document.getElementById("note").value.trim()
+      };
+
+      const clientInfo = await getClientInfo();
+
+      const payload = {
+        ...formData,
+        clientInfo
+      };
+
+      // Şimdilik localStorage'a kaydedelim
+      const logs = JSON.parse(localStorage.getItem("formLogs") || "[]");
+      logs.push(payload);
+      localStorage.setItem("formLogs", JSON.stringify(logs));
+
+      // Eğer Google Apps Script / Firebase bağlarsan burada fetch ile sunucuya da yollarsın
+      /*
+      await fetch("BURAYA_WEB_APP_URL", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      */
+
+      status.innerText = "Kaydedildi.";
+      this.reset();
+    });
+  </script>
+</body>
+</html>

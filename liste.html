@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kayıtlar</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 1000px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+    .card {
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    pre {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      background: #f7f7f7;
+      padding: 12px;
+      border-radius: 8px;
+    }
+    button {
+      padding: 10px 16px;
+      margin-bottom: 20px;
+      margin-right: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Kayıtlar</h2>
+
+  <button onclick="renderLogs()">Yenile</button>
+  <button onclick="clearLogs()">Tümünü Sil</button>
+
+  <div id="logList"></div>
+
+  <script>
+    function renderLogs() {
+      const logList = document.getElementById("logList");
+      const logs = JSON.parse(localStorage.getItem("formLogs") || "[]");
+
+      if (!logs.length) {
+        logList.innerHTML = "<p>Kayıt yok.</p>";
+        return;
+      }
+
+      logList.innerHTML = logs.map((item, i) => `
+        <div class="card">
+          <h3>Kayıt #${i + 1}</h3>
+          <p><strong>Ad:</strong> ${item.name || ""}</p>
+          <p><strong>Telefon:</strong> ${item.phone || ""}</p>
+          <p><strong>Not:</strong> ${item.note || ""}</p>
+          <pre>${JSON.stringify(item.clientInfo, null, 2)}</pre>
+        </div>
+      `).join("");
+    }
+
+    function clearLogs() {
+      localStorage.removeItem("formLogs");
+      renderLogs();
+    }
+
+    renderLogs();
+  </script>
+</body>
+</html>
